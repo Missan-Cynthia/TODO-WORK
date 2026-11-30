@@ -3,17 +3,23 @@ const compareDate = (a, b) => (a || "9999-99-99").localeCompare(b || "9999-99-99
 const periodValue = period => /^\d{3,}\/(0[1-9]|1[0-2])$/.test(period || "")
   ? Number(period.replace("/", "")) : NaN;
 
-const normalizeOrderNumber = value => (value ?? "").normalize("NFKC").trim().toLowerCase();
+const normalizeSearch = value => (value ?? "").normalize("NFKC").trim().toLowerCase();
 
 export function customerOrders(lines, period, sort, search = "") {
-  const query = normalizeOrderNumber(search);
+  const terms = normalizeSearch(search).split(/\s+/).filter(Boolean);
   const groups = new Map();
   for (const line of lines) {
     if (period && !(periodValue(line.period) <= periodValue(period))) continue;
     if (!groups.has(line.group)) groups.set(line.group, { number: line.number, items: [] });
     groups.get(line.group).items.push(line);
   }
-  const orders = [...groups.values()].filter(order => normalizeOrderNumber(order.number).includes(query));
+  const orders = [...groups.values()].filter(order => {
+    const number = normalizeSearch(order.number);
+    return order.items.some(item => {
+      const spec = normalizeSearch(item.spec);
+      return terms.every(term => number.includes(term) || spec.includes(term));
+    });
+  });
   for (const order of orders) {
     order.items.sort((a, b) => compareDate(a.dateKey, b.dateKey));
   }
@@ -39,8 +45,8 @@ export function mountCustomerOrders(root) {
         <option value="date">交期</option>
       </select></label>
     </div>
-    <label class="customer-order-search">搜尋客戶訂單號碼
-      <input type="search" data-order-search placeholder="輸入完整或部分單號" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label class="customer-order-search">搜尋客戶訂單號碼或商品型號
+      <input type="search" data-order-search placeholder="輸入單號或型號，可用空格一起搜尋" autocomplete="off" autocapitalize="none" spellcheck="false">
     </label>
     <p data-count role="status"></p>
     <div class="customer-orders" data-orders></div>`;
@@ -55,7 +61,7 @@ export function mountCustomerOrders(root) {
     const orders = customerOrders(lines, period.value === "current" ? current : (period.value === "all" ? "" : period.value), sort.value, search.value);
     count.textContent = orders.length
       ? `${orders.length} 張訂單・${orders.reduce((total, order) => total + order.items.length, 0)} 筆商品`
-      : (search.value.trim() ? "這個期別找不到符合單號的訂單。" : "這個期別目前沒有未出貨訂單。");
+      : (search.value.trim() ? "這個期別找不到符合單號或型號的訂單。" : "這個期別目前沒有未出貨訂單。");
     list.replaceChildren(...orders.map(order => {
       const card = element("article");
       const heading = element("header", "", "customer-order-heading");
