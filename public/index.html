@@ -9,9 +9,10 @@
 *{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#f7f5f7;color:#2c2531;margin:0}main{max-width:780px;margin:auto;padding:24px 16px}h1{margin:0 0 12px}label{display:grid;gap:6px}form,.filters{display:grid;gap:12px}.filters{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}input,select,button{font:inherit;padding:10px;border:1px solid #bdb1bf;border-radius:8px;background:#fff;min-width:0}button{background:#5b3656;color:white;cursor:pointer}header{display:flex;justify-content:space-between;gap:10px;align-items:start}article,form{background:white;border:1px solid #e1d9e2;border-radius:12px;padding:16px;margin:10px 0}article p{margin:8px 0}summary{cursor:pointer}small{color:#645969}li{margin:6px 0}[hidden]{display:none!important}
 .sales-region{display:none}
 @media (max-width:767px) and (pointer:coarse){.sales-region{display:grid;grid-column:1/-1}}
+.account-controls{display:grid;justify-items:end;gap:5px;min-width:0}.account-controls span{font-size:.875rem;color:#645969;text-align:right;overflow-wrap:anywhere}main>header{flex-wrap:wrap}
 </style>
 <main>
-<header><h1>ToDoWork-Cynthia.Hsu</h1><button id="logout" hidden>登出</button></header>
+<header><h1>ToDoWork-Cynthia.Hsu</h1><div class="account-controls"><span id="signed-in-account" hidden></span><button id="logout" hidden>登出</button></div></header>
 <p id="status" role="status">連線中…</p>
 <form id="login" hidden>
 <label>帳號<input id="account" type="text" placeholder="輸入短帳號即可" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -35,5 +36,5 @@
 <p id="counts"></p><div id="customers"></div>
 </section>
 <section id="customer-dashboard" hidden></section>
-</main><script type="module" src="./app.mjs?v=order-model-search"></script>
+</main><script type="module" src="./app.mjs?v=login-account"></script>
 </html>

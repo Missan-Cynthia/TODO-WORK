@@ -281,6 +281,10 @@ onAuthStateChanged(auth, user => {
   render();
   dashboard.hidden = true;
   login.hidden = Boolean(user);
+  const signedInAccount = byId("signed-in-account");
+  const account = (user?.email || "").replace(/@todowork\.app$/i, "");
+  signedInAccount.textContent = account ? "登入帳號 " + account : "";
+  signedInAccount.hidden = !account;
   byId("logout").hidden = !user;
   status.textContent = user ? "正在取得到貨資料…" : "請使用已授權的帳號登入。";
   if (!user) return;
