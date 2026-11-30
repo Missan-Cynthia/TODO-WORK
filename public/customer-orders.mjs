@@ -98,6 +98,12 @@ export function mountCustomerOrders(root) {
           const row = element("li");
           const details = element("div");
           details.append(element("strong", item.spec || "未填商品規格"));
+          const note = typeof item.note === "string" ? item.note.trim() : "";
+          if (note) {
+            const info = element("div", note, "item-note");
+            if (/來錯|送錯|待換貨|等換|退換貨/.test(note)) info.classList.add("item-note-alert");
+            details.append(info);
+          }
           const meta = element("div", "", "item-meta");
           meta.append(
             element("strong", "數量 " + item.quantity),
