@@ -155,6 +155,20 @@ function render() {
   }
 }
 
+function showLatestUpdate(data, fromCache = false) {
+  const element = byId("latest-update");
+  const date = data?.updatedAt?.toDate();
+  element.hidden = !date;
+  if (!date) {
+    element.textContent = "";
+    element.removeAttribute("datetime");
+    return;
+  }
+  element.dateTime = date.toISOString();
+  element.textContent = (fromCache ? "上次下載的後台更新時間 " : "後台最新更新 ") +
+    date.toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+}
+
 function showMonth(data, metadata) {
   rows = data?.customers || [];
   month = data?.month || monthSelect.value.replace("-", "/");
@@ -285,11 +299,13 @@ onAuthStateChanged(auth, user => {
   const account = (user?.email || "").replace(/@todowork\.app$/i, "");
   signedInAccount.textContent = account ? "登入帳號 " + account : "";
   signedInAccount.hidden = !account;
+  showLatestUpdate();
   byId("logout").hidden = !user;
   status.textContent = user ? "正在取得到貨資料…" : "請使用已授權的帳號登入。";
   if (!user) return;
   stopRole = onSnapshot(doc(db, "customerReaders", user.uid), { includeMetadataChanges: true }, role => {
     if (role.metadata.fromCache) return;
+    showLatestUpdate();
     stopListening?.();
     stopListening = undefined;
     stopMonth?.();
@@ -309,17 +325,21 @@ onAuthStateChanged(auth, user => {
     stopListening = onSnapshot(doc(db, "customerArrivals", access.customerNo), { includeMetadataChanges: true }, snapshot => {
       if (snapshot.metadata.fromCache) return;
       if (!snapshot.exists()) {
+        showLatestUpdate();
         customerDashboard.clear();
         status.textContent = "出貨端尚未同步 HC0759 的訂單。";
         return;
       }
       customerDashboard.show(snapshot.data());
+      showLatestUpdate(snapshot.data());
       status.textContent = "";
     }, () => {
+      showLatestUpdate();
       customerDashboard.clear();
       status.textContent = "無法取得 HC0759 的訂單，請重新登入。";
     });
   }, () => {
+    showLatestUpdate();
     stopListening?.();
     stopMonth?.();
     customerDashboard.clear();
@@ -331,6 +351,7 @@ onAuthStateChanged(auth, user => {
 function subscribeStaffDashboard() {
   stopListening = onSnapshot(doc(db, "arrivals", "current"), { includeMetadataChanges: true }, snapshot => {
     const data = snapshot.data();
+    showLatestUpdate(data, snapshot.metadata.fromCache);
     if (!data) {
       stopMonth?.();
       stopMonth = undefined;
@@ -358,6 +379,7 @@ function subscribeStaffDashboard() {
     else if (!monthSelect.value) showMonth(current, currentMetadata);
     else render();
   }, error => {
+    showLatestUpdate();
     stopMonth?.();
     stopMonth = undefined;
     dashboard.hidden = true;
